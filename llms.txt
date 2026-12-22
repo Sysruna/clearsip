@@ -1,0 +1,8 @@
+# clearsip
+
+> Compliant voice & SIP telephony control bridge (LiveKit v1.8 & Pipecat WS) — 010 anti-spoofing, opening AI disclosure barge-in lock, DTMF PII scrub, and mid-call HITL pause.
+
+- [README.md](https://github.com/Sysruna/clearsip/blob/main/README.md)
+- [manifest/sysruna-service.json](https://github.com/Sysruna/clearsip/blob/main/manifest/sysruna-service.json)
+- [schemas/contracts/contracts.lock.json](https://github.com/Sysruna/clearsip/blob/main/schemas/contracts/contracts.lock.json)
+- Homepage: https://www.sysruna.com
