@@ -1,0 +1,189 @@
+# Sysruna/clearsip — Full LLM Context Bundle
+
+
+# === FILE: llms.txt ===
+
+# clearsip
+
+> Compliant voice & SIP telephony control bridge (LiveKit v1.8 & Pipecat WS) — 010 anti-spoofing, opening AI disclosure barge-in lock, DTMF PII scrub, and mid-call HITL pause.
+
+- [README.md](https://github.com/Sysruna/clearsip/blob/main/README.md)
+- [manifest/sysruna-service.json](https://github.com/Sysruna/clearsip/blob/main/manifest/sysruna-service.json)
+- [schemas/contracts/contracts.lock.json](https://github.com/Sysruna/clearsip/blob/main/schemas/contracts/contracts.lock.json)
+- Homepage: https://www.sysruna.com
+
+## Agent Quickstart & Machine Discovery
+- **Manifest**: [`manifest/sysruna-service.json`](./manifest/sysruna-service.json) (HTTP: `GET /.well-known/sysruna-service.json`)
+- **Agent Guide**: [`AGENTS.md`](./AGENTS.md)
+- **Contracts**: Byte-pinned Draft 2020-12 `v0.2.2` (`python3 tools/verify_contracts.py`)
+- **Protocol**: Stateless MCP `2026-07-28` (`POST /mcp`) · MCP tools: `clearsip_start_call`, `clearsip_ack_disclosure`, `clearsip_commit_intent`
+- **Auth & ToS**: `authModes`: `bearer, ufq-id, oauth2.1` (Tier 0 `browser-cookie`/`session-scrape`/`oauth-proxy` blocked with RFC 9457 `403`)
+- **Ecosystem Onboarding**:
+  - Multi-module planner: [`Sysruna/ereon`](https://github.com/Sysruna/ereon) (`GET /v1/onboarding/capabilities`, `POST /v1/onboarding/recommend`)
+  - Agent docking planner: [`Sysruna/syncdok`](https://github.com/Sysruna/syncdok) (`GET /api/onboarding/capabilities`, `POST /api/onboarding/recommend`)
+
+
+# === FILE: AGENTS.md ===
+
+# AGENTS.md — Sysruna/clearsip
+
+Machine-readable guide for AI coding & integration agents working with `Sysruna/clearsip` (`v0.2.2`, Apache-2.0, interfaces: `http, mcp`).
+
+## Discovery & Surface
+- `manifest/sysruna-service.json` — Machine-readable service manifest (`contracts_version: 0.2.2`, layer: `voice`)
+- `llms.txt` — LLM/agent discovery index
+- `GET /health` — Liveness probe
+- `POST /mcp` — Stateless MCP `2026-07-28` (`tools/list`: clearsip_start_call, clearsip_ack_disclosure, clearsip_commit_intent)
+- Ecosystem Onboarding: `GET /v1/onboarding/capabilities` (`Sysruna/ereon`) · `GET /api/onboarding/capabilities` (`Sysruna/syncdok`)
+
+## Hard Rules
+- **Immutable Contracts**: Never modify `schemas/contracts/*` or `contracts.lock.json` (`0.2.2`).
+- **ToS Compliance**: Tier 0 (`browser-cookie`, `session-scrape`, `oauth-proxy`) is strictly prohibited across all Sysruna modules.
+- **Zero-Secret Hygiene**: Never commit tokens, private IPs, or local credentials.
+- **Fail-Closed & DCO**: Default to safe denial on unknown inputs; commit with `git commit -s` (`Signed-off-by:`).
+
+## Local Verification
+```bash
+python3 tools/verify_contracts.py
+python3 -m unittest discover -s tests -v
+```
+
+
+# === FILE: README.md ===
+
+<p align="center">
+  <img src="./assets/banner.svg" alt="clearsip — Compliant Voice & SIP Control Bridge" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/Sysruna/clearsip/actions/workflows/ci.yml"><img src="https://github.com/Sysruna/clearsip/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/Sysruna/clearsip/releases/tag/v0.2.2"><img src="https://img.shields.io/badge/Release-v0.2.2-6366f1?style=flat-square" alt="Release v0.2.2" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-3b82f6?style=flat-square" alt="Apache-2.0" /></a>
+  <a href="./llms.txt"><img src="https://img.shields.io/badge/AI%20Index-llms.txt-22d3ee?style=flat-square" alt="llms.txt" /></a>
+  <a href="https://www.sysruna.com/oss/clearsip"><img src="https://img.shields.io/badge/Portal-sysruna.com%2Foss%2Fclearsip-0ea5e9?style=flat-square" alt="Portal" /></a>
+</p>
+
+# clearsip
+
+[Korean (`README.ko.md`)](./README.ko.md) · [Agent Spec (`llms.txt`)](./llms.txt) · [Full Context (`llms-full.txt`)](./llms-full.txt) · [Showcase](https://www.sysruna.com/oss/clearsip)
+
+> **Compliant voice & SIP telephony control bridge (LiveKit v1.8 & Pipecat WS) — 010 anti-spoofing, opening AI disclosure barge-in lock, DTMF PII scrub, and mid-call HITL pause.**
+
+[![CI](https://github.com/Sysruna/clearsip/actions/workflows/ci.yml/badge.svg)](https://github.com/Sysruna/clearsip/actions/workflows/ci.yml)
+[![Contracts](https://github.com/Sysruna/clearsip/actions/workflows/contracts.yml/badge.svg)](https://github.com/Sysruna/clearsip/actions/workflows/contracts.yml)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+
+
+> **Global Default & Regional Packs:** Core SIP/AI-disclosure/DTMF redaction rules apply globally. Country-specific anti-spoofing rules (such as Korean `010` CLI filtering) ship as optional pluggable compliance packs.
+
+## Key Capabilities
+
+- **Caller-ID Anti-Spoofing (KR Telecom Business Act Art. 84-2)**: hard-blocks `010` personal mobile spoofing fail-closed (`403`, `tos_tier: 2`), allowing only registered `070`/landline/verified SIP trunks.
+- **Mandatory Opening AI Voice Disclosure + Barge-In Lock (KR Art. 31 / EU Art. 50)**: keeps `bargeInAllowed: false` until `POST /v1/calls/<id>/disclosure-ack` confirms the disclosure played.
+- **Transport-Neutral Profiles**: supports both `livekit-v1.8` and `pipecat-ws` pipelines with zero raw-audio persistence by default.
+- **DTMF Keypad PII Scrubber**: masks 4+ digit keypad/PIN entries as `[REDACTED:DTMF]` before receipt digesting.
+- **Mid-Call HITL Step-Up Gate**: pauses high-risk commitments (`payment`, `deposit`, `reservation_confirm`) for [`Sysruna/knokup`](https://github.com/Sysruna/knokup) approval.
+
+## Architecture & Ecosystem Boundaries
+
+- **Identity & Sessions**: [`Sysruna/ufq-id`](https://github.com/Sysruna/ufq-id)
+- **Persistent Secrets**: [`Sysruna/safedok`](https://github.com/Sysruna/safedok)
+- **Policy & Delegation**: [`Sysruna/rolemd`](https://github.com/Sysruna/rolemd) · [`Sysruna/vestmd`](https://github.com/Sysruna/vestmd)
+- **1-Tap HITL & Ephemeral OTP**: [`Sysruna/knokup`](https://github.com/Sysruna/knokup)
+- **1-Shot Handoff & Docking**: [`Sysruna/syncdok`](https://github.com/Sysruna/syncdok)
+- **MSA Orchestrator**: [`Sysruna/ereon`](https://github.com/Sysruna/ereon)
+
+## Benchmarked OSS Patterns
+
+- **`livekit/agents` (`Apache-2.0`) & `pipecat-ai/pipecat` (`BSD-2-Clause`)**: inspired transport-neutral voice pipeline profiles (`livekit-v1.8` | `pipecat-ws`), opening disclosure barge-in locking, and DTMF redaction.
+- **`PrefectHQ/fastmcp` (`Apache-2.0`)**: inspired MCP tool `annotations` and `/ready` probes.
+
+## Quickstart & Verification
+
+```bash
+python3 -m py_compile clearsip/*.py tests/*.py
+PYTHONPATH=. python3 -m unittest discover -s tests -v
+python3 tools/verify_contracts.py
+python3 -m clearsip.cli serve --host 127.0.0.1 --port 8798
+```
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
+
+---
+
+Homepage: https://www.sysruna.com · Latest Release: [v0.2.2](https://github.com/Sysruna/clearsip/releases/tag/v0.2.2)
+
+---
+
+<!-- sysruna-ecosystem-v022 -->
+## Sysruna Agent-Native Control Plane (31 Modular Repositories)
+
+Every module in the **[Sysruna](https://github.com/Sysruna)** ecosystem is **100% standalone**, vendor-neutral, licensed under **Apache-2.0**, and shares **byte-pinned `v0.2.2` Draft 2020-12 JSON Schema contracts**, **RFC 9457 Problem Details**, and **stateless MCP `2026-07-28`**. Compose any subset independently or orchestrate **29 registered downstream services** behind [`Sysruna/ereon`](https://github.com/Sysruna/ereon) (`factscan` incubates Stage-1 inside `siftdex`).
+
+- **Identity & Secrets**: [`ufq-id`](https://github.com/Sysruna/ufq-id) · [`safedok`](https://github.com/Sysruna/safedok) · [`sigpass`](https://github.com/Sysruna/sigpass)
+- **Governance, Evaluation, Grants & Discovery**: [`rolemd`](https://github.com/Sysruna/rolemd) · [`vestmd`](https://github.com/Sysruna/vestmd) · [`agentapis`](https://github.com/Sysruna/agentapis) · [`toolskim`](https://github.com/Sysruna/toolskim) · [`gorigate`](https://github.com/Sysruna/gorigate) · [`spanproof`](https://github.com/Sysruna/spanproof) · [`seednow`](https://github.com/Sysruna/seednow) · [`factscan`](https://github.com/Sysruna/factscan)
+- **Memory, Kinship & Routing**: [`memseal`](https://github.com/Sysruna/memseal) · [`wayve`](https://github.com/Sysruna/wayve) · [`fromfive`](https://github.com/Sysruna/fromfive) · [`folkdex`](https://github.com/Sysruna/folkdex)
+- **Execution, Browser, Voice, KVM, Spatial & Alerts**: [`kaged`](https://github.com/Sysruna/kaged) · [`leowser`](https://github.com/Sysruna/leowser) · [`clearsip`](https://github.com/Sysruna/clearsip) · [`knokup`](https://github.com/Sysruna/knokup) · [`brefin`](https://github.com/Sysruna/brefin) · [`cellvane`](https://github.com/Sysruna/cellvane) · [`siftdex`](https://github.com/Sysruna/siftdex) · [`keyhelm`](https://github.com/Sysruna/keyhelm) · [`tiltmo`](https://github.com/Sysruna/tiltmo)
+- **Orchestration, Stage, Intents, Intake & Settlement**: [`ereon`](https://github.com/Sysruna/ereon) · [`syncdok`](https://github.com/Sysruna/syncdok) · [`relaypad`](https://github.com/Sysruna/relaypad) · [`vroker`](https://github.com/Sysruna/vroker) · [`mimeroom`](https://github.com/Sysruna/mimeroom) · [`podtap`](https://github.com/Sysruna/podtap) · [`askbay`](https://github.com/Sysruna/askbay)
+
+Indexes: [Portal (`www.sysruna.com/oss`)](https://www.sysruna.com/oss) · [Org Profile](https://github.com/Sysruna) · [OSS Benchmarks](https://github.com/Sysruna/.github/blob/main/docs/OSS_BENCHMARKS.md) · [`llms.txt`](https://www.sysruna.com/llms.txt) · [`llms-full.txt`](https://www.sysruna.com/llms-full.txt)
+<!-- /sysruna-ecosystem-v022 -->
+
+
+# === FILE: manifest/sysruna-service.json ===
+
+{
+  "name": "clearsip",
+  "service_urn": "urn:x-sysruna:adapter:sysruna/clearsip@0.2.2",
+  "version": "0.2.2",
+  "contracts_version": "0.2.2",
+  "mcp_protocol_version": "2026-07-28",
+  "status": "public",
+  "layer": "voice",
+  "repository": "https://github.com/Sysruna/clearsip",
+  "homepage": "https://www.sysruna.com",
+  "license": "Apache-2.0",
+  "summary": "Compliant voice & SIP telephony control bridge (LiveKit v1.8 & Pipecat WS) \u2014 010 anti-spoofing, opening AI disclosure barge-in lock, DTMF PII scrub, and mid-call HITL pause.",
+  "interfaces": [
+    "http",
+    "mcp"
+  ],
+  "healthPath": "/health",
+  "readyPath": "/ready",
+  "mcpEndpoint": "/mcp",
+  "authModes": [
+    "bearer",
+    "ufq-id",
+    "oauth2.1"
+  ],
+  "mcpTools": [
+    "clearsip_start_call",
+    "clearsip_ack_disclosure",
+    "clearsip_commit_intent"
+  ]
+}
+
+
+# === FILE: server.json ===
+
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.sysruna/clearsip",
+  "title": "Sysruna clearsip",
+  "description": "Compliant voice & SIP telephony control bridge (LiveKit v1.8 & Pipecat WS) \u2014 010 anti-spoofing...",
+  "version": "0.2.2",
+  "websiteUrl": "https://www.sysruna.com/oss/clearsip",
+  "repository": {
+    "url": "https://github.com/Sysruna/clearsip",
+    "source": "github",
+    "id": "1507280419"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:8798/mcp"
+    }
+  ]
+}
